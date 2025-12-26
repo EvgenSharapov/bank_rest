@@ -1,0 +1,181 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-insert-roles
+      author: evgeny_sharapov
+      changes:
+        - insert:
+            tableName: roles
+            columns:
+              - column:
+                  name: name
+                  value: ROLE_USER
+              - column:
+                  name: description
+                  value: Regular user role
+        - insert:
+            tableName: roles
+            columns:
+              - column:
+                  name: name
+                  value: ROLE_ADMIN
+              - column:
+                  name: description
+                  value: Administrator role
+
+  - changeSet:
+      id: 002-insert-admin-user
+      author: evgeny_sharapov
+      changes:
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: username
+                  value: admin
+              - column:
+                  name: password
+                  value: $2a$10$X8zYq3K7Q1w2eF5gH6jY8u.V9sR2T3U4W5X6Y7Z8A9B0C1D2E3F4G5H6I7J8 # admin123
+              - column:
+                  name: first_name
+                  value: Admin
+              - column:
+                  name: last_name
+                  value: System
+              - column:
+                  name: email
+                  value: admin@bank.com
+              - column:
+                  name: phone
+                  value: +79991234567
+              - column:
+                  name: enabled
+                  value: true
+              - column:
+                  name: account_non_expired
+                  value: true
+              - column:
+                  name: account_non_locked
+                  value: true
+              - column:
+                  name: credentials_non_expired
+                  value: true
+              - column:
+                  name: created_at
+                  valueComputed: CURRENT_TIMESTAMP
+
+  - changeSet:
+      id: 002-assign-admin-role
+      author: evgeny_sharapov
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO user_roles (user_id, role_id)
+              SELECT u.id, r.id
+              FROM users u, roles r
+              WHERE u.username = 'admin' AND r.name = 'ROLE_ADMIN'
+
+  - changeSet:
+      id: 002-insert-test-user
+      author: bank_system
+      changes:
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: username
+                  value: user1
+              - column:
+                  name: password
+                  value: $2a$10$X8zYq3K7Q1w2eF5gH6jY8u.V9sR2T3U4W5X6Y7Z8A9B0C1D2E3F4G5H6I7J8 # user123
+              - column:
+                  name: first_name
+                  value: John
+              - column:
+                  name: last_name
+                  value: Doe
+              - column:
+                  name: email
+                  value: john.doe@example.com
+              - column:
+                  name: phone
+                  value: +79997654321
+              - column:
+                  name: enabled
+                  value: true
+              - column:
+                  name: account_non_expired
+                  value: true
+              - column:
+                  name: account_non_locked
+                  value: true
+              - column:
+                  name: credentials_non_expired
+                  value: true
+              - column:
+                  name: created_at
+                  valueComputed: CURRENT_TIMESTAMP
+
+  - changeSet:
+      id: 002-assign-user-role
+      author: evgeny_sharapov
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO user_roles (user_id, role_id)
+              SELECT u.id, r.id
+              FROM users u, roles r
+              WHERE u.username = 'user1' AND r.name = 'ROLE_USER'
+
+  - changeSet:
+      id: 002-insert-test-cards
+      author: evgeny_sharapov
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO cards (card_number, card_number_hash, card_number_masked, card_holder, 
+                                expiration_date, cvv, status, balance, owner_id, created_at, updated_at)
+              VALUES (
+                'encrypted_card_number_1',
+                'hash_1',
+                '**** **** **** 1111',
+                'ADMIN SYSTEM',
+                DATE '2026-12-31',
+                'encrypted_cvv_1',
+                'ACTIVE',
+                100000.00,
+                (SELECT id FROM users WHERE username = 'admin'),
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP
+              );
+              
+              INSERT INTO cards (card_number, card_number_hash, card_number_masked, card_holder, 
+                                expiration_date, cvv, status, balance, owner_id, created_at, updated_at)
+              VALUES (
+                'encrypted_card_number_2',
+                'hash_2',
+                '**** **** **** 2222',
+                'JOHN DOE',
+                DATE '2025-06-30',
+                'encrypted_cvv_2',
+                'ACTIVE',
+                50000.00,
+                (SELECT id FROM users WHERE username = 'user1'),
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP
+              );
+              
+              INSERT INTO cards (card_number, card_number_hash, card_number_masked, card_holder, 
+                                expiration_date, cvv, status, balance, owner_id, created_at, updated_at)
+              VALUES (
+                'encrypted_card_number_3',
+                'hash_3',
+                '**** **** **** 3333',
+                'JOHN DOE',
+                DATE '2024-03-31',
+                'encrypted_cvv_3',
+                'EXPIRED',
+                1000.00,
+                (SELECT id FROM users WHERE username = 'user1'),
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP
+              );

@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - include:
+      file: v1.0/001-create-tables.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: v1.0/002-insert-initial-data.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: v1.0/003-create-indexes.yaml
+      relativeToChangelogFile: true
